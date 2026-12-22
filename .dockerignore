@@ -6,3 +6,5 @@
 **/__pycache__
 tests
 evals
+_site
+demo

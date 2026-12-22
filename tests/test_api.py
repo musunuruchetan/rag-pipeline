@@ -83,5 +83,5 @@ def test_trace_says_which_search_found_each_candidate(client):
 
 
 def test_page_scripts_are_served(client):
-    for name in ("page.js", "map.js", "three.min.js"):
+    for name in ("page.js", "backend.js", "map.js", "three.min.js"):
         assert client.get(f"/static/{name}").status_code == 200

@@ -1,3 +1,5 @@
+import * as backend from "./backend.js";
+
 const EXAMPLES = [
   "What is the hotel limit per night?",
   "My company laptop was stolen, who do I tell?",
@@ -35,31 +37,25 @@ $("form").onsubmit = (event) => {
   ask($("question").value.trim());
 };
 
-fetch("/api/health").then((r) => r.json()).then(({ writer }) => {
-  if (writer === "extractive")
-    $("about").textContent = "No AI key is set, so answers are the closest quotes from the documents.";
+backend.about().then((text) => {
+  if (text) $("about").textContent = text;
 }).catch(() => {});
 
 async function ask(question) {
   $("submit").disabled = true;
   $("sources").replaceChildren();
-  $("answer").replaceChildren(element("p", "Searching the documents…", "soft"));
+  const progress = element("p", "Searching the documents…", "soft");
+  $("answer").replaceChildren(progress);
   read(null);
   leaveSearch();
   try {
-    const response = await fetch("/api/ask", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, trace: map !== null }),
-    });
-    if (!response.ok) throw new Error(response.status);
-    const result = await response.json();
+    const result = await backend.ask(question, (text) => { progress.textContent = text; });
     show(result);
     if (map && result.trace) showSearch(result);
   } catch (error) {
     console.error(error);
     $("answer").replaceChildren(
-      element("p", "The question could not be answered. Check that the server is running, then ask again.", "warn"));
+      element("p", backend.FAILED, "warn"));
   } finally {
     $("submit").disabled = false;
   }
@@ -226,9 +222,7 @@ addEventListener("keydown", (event) => {
 });
 
 async function startMap() {
-  const [{ createMap }, response] = await Promise.all([import("./map.js"), fetch("/api/map")]);
-  if (!response.ok) throw new Error(response.status);
-  const { kept, points } = await response.json();
+  const [{ createMap }, { kept, points }] = await Promise.all([import("./map.js"), backend.map()]);
   document.body.classList.add("with-map");
   map = createMap({
     container: $("view"), labels: $("labels"), points, onHover: point, onSelect: read,

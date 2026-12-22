@@ -1,0 +1,9 @@
+{
+  "answerable": 52,
+  "hit_at_1": 34,
+  "hit_at_5": 45,
+  "correct": 33,
+  "wrongly_refused": 9,
+  "unanswerable": 14,
+  "correctly_refused": 11
+}

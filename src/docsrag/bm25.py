@@ -39,17 +39,26 @@ class BM25:
             tokens += [self._stemmer.stem_word(w) for w in candidates if w not in STOPWORDS]
         return tokens
 
-    def encode_documents(self, texts: list[str]) -> list[SparseVector]:
+    def weigh(self, texts: list[str]) -> list[dict[str, float]]:
+        """The TF part of the score, for every word of every document."""
         tokenized = [self.tokenize(text) for text in texts]
         average_length = sum(map(len, tokenized)) / max(len(tokenized), 1) or 1
-        vectors = []
+        weights = []
         for tokens in tokenized:
             length_penalty = K1 * (1 - B + B * len(tokens) / average_length)
-            weights = {
-                _term_id(term): count * (K1 + 1) / (count + length_penalty)
-                for term, count in Counter(tokens).items()
-            }
-            vectors.append((list(weights), list(weights.values())))
+            weights.append(
+                {
+                    term: count * (K1 + 1) / (count + length_penalty)
+                    for term, count in Counter(tokens).items()
+                }
+            )
+        return weights
+
+    def encode_documents(self, texts: list[str]) -> list[SparseVector]:
+        vectors = []
+        for weights in self.weigh(texts):
+            by_id = {_term_id(term): weight for term, weight in weights.items()}
+            vectors.append((list(by_id), list(by_id.values())))
         return vectors
 
     def encode_query(self, text: str) -> SparseVector:

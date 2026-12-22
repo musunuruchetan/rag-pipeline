@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bundle": "esbuild worker.js --bundle --minify --format=esm --outfile=../_site/worker.js && node copy-runtime.mjs",
+    "check": "node check.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "snowball-stemmers": "0.6.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -29,7 +29,7 @@ class Index:
         self._client = client
         self._collection = collection
         self._embedder = embedder
-        self._bm25 = BM25()
+        self.bm25 = BM25()
         # The in-process version of Qdrant is not safe to use from several threads at once.
         self._lock = threading.Lock()
 
@@ -56,7 +56,7 @@ class Index:
             raise ValueError("No chunks to index. Is the docs folder empty?")
         texts = [chunk.indexed_text for chunk in chunks]
         dense = self._embedder.embed_documents(texts)
-        sparse = self._bm25.encode_documents(texts)
+        sparse = self.bm25.encode_documents(texts)
         points = [
             models.PointStruct(
                 id=chunk.chunk_id,
@@ -90,7 +90,7 @@ class Index:
         if mode != "bm25":
             searches["dense"] = self._embedder.embed_query(question)
         if mode != "dense":
-            indices, values = self._bm25.encode_query(question)
+            indices, values = self.bm25.encode_query(question)
             searches["bm25"] = models.SparseVector(indices=indices, values=values)
 
         with self._lock:

@@ -15,6 +15,8 @@ The map shows every passage as a sheet of paper in 3D. Ask a question and it pla
 what was found by meaning, by keywords or by both, what the reranker kept, and what the answer
 quotes. Drag to turn it, and click a sheet to read it.
 
+**[Try it in your browser](https://musunuruchetan.github.io/rag-pipeline/)**, with nothing to install.
+
 ## Run it
 
 **With [uv](https://docs.astral.sh/uv/)** (Windows: `winget install astral-sh.uv`, then open a new terminal):
@@ -121,6 +123,30 @@ worded very differently from the documents, and that is the job a language model
   results for the other half were already visible when chunk size was chosen, so it is not a
   fully clean test.
 - One label was corrected after a first run: a second passage also stated the hotel limit.
+
+## The public demo
+
+The demo is a static website on GitHub Pages, so it costs nothing to run and needs no key. The
+documents are prepared with the Python code (`demo/build.py`). The browser then embeds the
+question, searches, reranks and quotes by itself, with a JavaScript version of the search
+(`demo/search.js`) and 8-bit copies of the same two models, about 60 MB, downloaded from
+Hugging Face with the first question. Questions stay in the browser.
+
+On the 66 test questions it does nearly as well as the Python version:
+
+| | Python | Demo |
+|---|---|---|
+| Top 1 | 35 of 52 | 34 of 52 |
+| Top 5 | 46 of 52 | 45 of 52 |
+| Correct passage quoted | 33 of 52 | 33 of 52 |
+| Unanswerable, and said so | 11 of 14 | 11 of 14 |
+
+`.github/workflows/pages.yml` rebuilds it on every push. To build it yourself:
+
+```
+uv run python demo/build.py
+cd demo && npm ci && npm run bundle && npm run check
+```
 
 ## Known limits
 

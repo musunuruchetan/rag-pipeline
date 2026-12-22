@@ -130,7 +130,8 @@ The demo is a static website on GitHub Pages, so it costs nothing to run and nee
 documents are prepared with the Python code (`demo/build.py`). The browser then embeds the
 question, searches, reranks and quotes by itself, with a JavaScript version of the search
 (`demo/search.js`) and 8-bit copies of the same two models, about 60 MB, downloaded from
-Hugging Face with the first question. Questions stay in the browser.
+Hugging Face with the first question. Questions stay in the browser. On a
+Windows laptop the first answer took 21 seconds, download included, and later ones 2 to 3.
 
 On the 66 test questions it does nearly as well as the Python version:
 

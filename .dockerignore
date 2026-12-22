@@ -1,0 +1,8 @@
+.venv
+.env
+.git
+.qdrant
+.models
+**/__pycache__
+tests
+evals

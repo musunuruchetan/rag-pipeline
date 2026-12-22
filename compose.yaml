@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    env_file:
+      - path: .env
+        required: false
+    volumes: ["state:/state"]
+    depends_on: [qdrant]
+    restart: on-failure
+
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    volumes: ["vectors:/qdrant/storage"]
+
+volumes:
+  state:
+  vectors:

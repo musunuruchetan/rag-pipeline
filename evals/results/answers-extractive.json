@@ -1,0 +1,24 @@
+{
+  "writer": "extractive",
+  "min_relevance": -3.0,
+  "results": {
+    "dev": {
+      "answerable": 26,
+      "correct": 17,
+      "wrongly_refused": 5,
+      "unanswerable": 7,
+      "correctly_refused": 5,
+      "claims_removed_by_checks": 0,
+      "writer_failures": 0
+    },
+    "test": {
+      "answerable": 26,
+      "correct": 16,
+      "wrongly_refused": 4,
+      "unanswerable": 7,
+      "correctly_refused": 6,
+      "claims_removed_by_checks": 0,
+      "writer_failures": 0
+    }
+  }
+}

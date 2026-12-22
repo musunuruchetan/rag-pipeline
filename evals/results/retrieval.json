@@ -1,0 +1,294 @@
+{
+  "questions": 52,
+  "documents": 40,
+  "models": [
+    "BAAI/bge-small-en-v1.5",
+    "Xenova/ms-marco-MiniLM-L-6-v2"
+  ],
+  "systems": [
+    {
+      "system": "bm25, headings",
+      "chunks": 1521,
+      "hit_at_1": 0.423,
+      "hit_at_5": 0.673,
+      "mrr_at_10": 0.536,
+      "found_in_candidates": 0.846,
+      "median_ms": 3,
+      "test_half": {
+        "hit_at_1": 0.423,
+        "hit_at_5": 0.615,
+        "mrr_at_10": 0.515,
+        "found_in_candidates": 0.885
+      }
+    },
+    {
+      "system": "bm25 + rerank, headings",
+      "chunks": 1521,
+      "hit_at_1": 0.654,
+      "hit_at_5": 0.808,
+      "mrr_at_10": 0.726,
+      "found_in_candidates": 0.846,
+      "median_ms": 448,
+      "test_half": {
+        "hit_at_1": 0.692,
+        "hit_at_5": 0.846,
+        "mrr_at_10": 0.763,
+        "found_in_candidates": 0.885
+      }
+    },
+    {
+      "system": "dense, headings",
+      "chunks": 1521,
+      "hit_at_1": 0.596,
+      "hit_at_5": 0.923,
+      "mrr_at_10": 0.732,
+      "found_in_candidates": 1.0,
+      "median_ms": 32,
+      "test_half": {
+        "hit_at_1": 0.615,
+        "hit_at_5": 0.962,
+        "mrr_at_10": 0.753,
+        "found_in_candidates": 1.0
+      }
+    },
+    {
+      "system": "dense + rerank, headings",
+      "chunks": 1521,
+      "hit_at_1": 0.692,
+      "hit_at_5": 0.885,
+      "mrr_at_10": 0.776,
+      "found_in_candidates": 1.0,
+      "median_ms": 570,
+      "test_half": {
+        "hit_at_1": 0.769,
+        "hit_at_5": 0.923,
+        "mrr_at_10": 0.838,
+        "found_in_candidates": 1.0
+      }
+    },
+    {
+      "system": "hybrid, headings",
+      "chunks": 1521,
+      "hit_at_1": 0.481,
+      "hit_at_5": 0.827,
+      "mrr_at_10": 0.644,
+      "found_in_candidates": 1.0,
+      "median_ms": 40,
+      "test_half": {
+        "hit_at_1": 0.538,
+        "hit_at_5": 0.885,
+        "mrr_at_10": 0.682,
+        "found_in_candidates": 1.0
+      }
+    },
+    {
+      "system": "hybrid + rerank, headings",
+      "chunks": 1521,
+      "hit_at_1": 0.673,
+      "hit_at_5": 0.885,
+      "mrr_at_10": 0.764,
+      "found_in_candidates": 1.0,
+      "median_ms": 567,
+      "test_half": {
+        "hit_at_1": 0.731,
+        "hit_at_5": 0.885,
+        "mrr_at_10": 0.812,
+        "found_in_candidates": 1.0
+      }
+    },
+    {
+      "system": "bm25, fixed size",
+      "chunks": 1160,
+      "hit_at_1": 0.462,
+      "hit_at_5": 0.712,
+      "mrr_at_10": 0.564,
+      "found_in_candidates": 0.827,
+      "median_ms": 3,
+      "test_half": {
+        "hit_at_1": 0.462,
+        "hit_at_5": 0.692,
+        "mrr_at_10": 0.551,
+        "found_in_candidates": 0.885
+      }
+    },
+    {
+      "system": "bm25 + rerank, fixed size",
+      "chunks": 1160,
+      "hit_at_1": 0.596,
+      "hit_at_5": 0.808,
+      "mrr_at_10": 0.679,
+      "found_in_candidates": 0.827,
+      "median_ms": 366,
+      "test_half": {
+        "hit_at_1": 0.577,
+        "hit_at_5": 0.846,
+        "mrr_at_10": 0.678,
+        "found_in_candidates": 0.885
+      }
+    },
+    {
+      "system": "dense, fixed size",
+      "chunks": 1160,
+      "hit_at_1": 0.5,
+      "hit_at_5": 0.923,
+      "mrr_at_10": 0.658,
+      "found_in_candidates": 1.0,
+      "median_ms": 8,
+      "test_half": {
+        "hit_at_1": 0.5,
+        "hit_at_5": 0.923,
+        "mrr_at_10": 0.66,
+        "found_in_candidates": 1.0
+      }
+    },
+    {
+      "system": "dense + rerank, fixed size",
+      "chunks": 1160,
+      "hit_at_1": 0.615,
+      "hit_at_5": 0.865,
+      "mrr_at_10": 0.72,
+      "found_in_candidates": 1.0,
+      "median_ms": 434,
+      "test_half": {
+        "hit_at_1": 0.615,
+        "hit_at_5": 0.885,
+        "mrr_at_10": 0.718,
+        "found_in_candidates": 1.0
+      }
+    },
+    {
+      "system": "hybrid, fixed size",
+      "chunks": 1160,
+      "hit_at_1": 0.558,
+      "hit_at_5": 0.827,
+      "mrr_at_10": 0.661,
+      "found_in_candidates": 1.0,
+      "median_ms": 11,
+      "test_half": {
+        "hit_at_1": 0.5,
+        "hit_at_5": 0.885,
+        "mrr_at_10": 0.627,
+        "found_in_candidates": 1.0
+      }
+    },
+    {
+      "system": "hybrid + rerank, fixed size",
+      "chunks": 1160,
+      "hit_at_1": 0.615,
+      "hit_at_5": 0.865,
+      "mrr_at_10": 0.72,
+      "found_in_candidates": 1.0,
+      "median_ms": 485,
+      "test_half": {
+        "hit_at_1": 0.615,
+        "hit_at_5": 0.885,
+        "mrr_at_10": 0.718,
+        "found_in_candidates": 1.0
+      }
+    }
+  ],
+  "hit_at_5_by_kind": {
+    "bm25, headings": {
+      "exact": 1.0,
+      "paraphrase": 0.333,
+      "number": 0.75
+    },
+    "bm25 + rerank, headings": {
+      "exact": 1.0,
+      "paraphrase": 0.444,
+      "number": 1.0
+    },
+    "dense, headings": {
+      "exact": 0.929,
+      "paraphrase": 0.833,
+      "number": 1.0
+    },
+    "dense + rerank, headings": {
+      "exact": 1.0,
+      "paraphrase": 0.667,
+      "number": 1.0
+    },
+    "hybrid, headings": {
+      "exact": 1.0,
+      "paraphrase": 0.5,
+      "number": 1.0
+    },
+    "hybrid + rerank, headings": {
+      "exact": 1.0,
+      "paraphrase": 0.667,
+      "number": 1.0
+    }
+  },
+  "hit_at_5_gain_of_hybrid_rerank_headings_95ci": {
+    "bm25, headings": [
+      0.096,
+      0.327
+    ],
+    "bm25 + rerank, headings": [
+      0.019,
+      0.154
+    ],
+    "dense, headings": [
+      -0.154,
+      0.058
+    ],
+    "dense + rerank, headings": [
+      -0.058,
+      0.058
+    ],
+    "hybrid, headings": [
+      0.0,
+      0.115
+    ],
+    "bm25, fixed size": [
+      0.077,
+      0.288
+    ],
+    "bm25 + rerank, fixed size": [
+      0.0,
+      0.173
+    ],
+    "dense, fixed size": [
+      -0.135,
+      0.058
+    ],
+    "dense + rerank, fixed size": [
+      -0.038,
+      0.077
+    ],
+    "hybrid, fixed size": [
+      -0.038,
+      0.154
+    ],
+    "hybrid + rerank, fixed size": [
+      -0.038,
+      0.077
+    ]
+  },
+  "missed_in_top_5": [
+    {
+      "question": "Can I bring my own pen drive and plug it into my work computer?",
+      "rank": 17
+    },
+    {
+      "question": "I am having a baby. How long can I be away with full pay?",
+      "rank": 8
+    },
+    {
+      "question": "How long after quitting can I still buy my shares?",
+      "rank": 8
+    },
+    {
+      "question": "What happens if I fall for the fake scam email test?",
+      "rank": 7
+    },
+    {
+      "question": "How long can I live abroad before it counts as moving?",
+      "rank": 6
+    },
+    {
+      "question": "Should I force people to change their password regularly?",
+      "rank": 19
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask the handbook</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230b6b57'/><path d='M4 5h8M4 8h8M4 11h5' stroke='white' stroke-width='1.5'/></svg>">
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: light-dark(#f6f7f5, #161a19);
+    --card: light-dark(#ffffff, #1f2523);
+    --text: light-dark(#1b2321, #e6ebe8);
+    --soft: light-dark(#5a6663, #9ba8a3);
+    --line: light-dark(#d9dfdb, #35403c);
+    --accent: light-dark(#0b6b57, #63cdb2);
+    --on-accent: light-dark(#ffffff, #10201b);
+    --mark: light-dark(#cdeee3, #1d4f43);
+    --warn: light-dark(#8a4b08, #f0b46a);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text);
+         font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+  h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 .3rem; }
+  h2 { font-size: 1rem; margin: 2rem 0 .6rem; }
+  p { margin: 0 0 .75rem; }
+  .soft { color: var(--soft); font-size: .9rem; }
+  form { display: flex; gap: .5rem; margin: 1.5rem 0 .75rem; }
+  input { flex: 1; min-width: 0; padding: .7rem .8rem; font: inherit; color: inherit;
+          background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+  button { font: inherit; cursor: pointer; border-radius: 6px; }
+  form button { padding: .7rem 1.2rem; border: 0; background: var(--accent);
+                color: var(--on-accent); font-weight: 600; }
+  form button:disabled { opacity: .55; cursor: wait; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #examples { display: flex; flex-wrap: wrap; gap: .4rem; }
+  #examples button { padding: .35rem .7rem; font-size: .88rem; text-align: left;
+                     background: none; color: var(--accent); border: 1px solid var(--line); }
+  #answer { font-size: 1.1rem; margin-top: 2rem; }
+  .cite { padding: 0 .35rem; margin-left: .2rem; min-width: 1.5rem; font-size: .8rem;
+          background: var(--mark); color: inherit; border: 0; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+            margin-bottom: .5rem; }
+  summary { padding: .65rem .8rem; cursor: pointer; overflow-wrap: anywhere; }
+  .body { padding: 0 .8rem .8rem; white-space: pre-wrap; overflow-wrap: anywhere;
+          font-size: .93rem; }
+  .path { color: var(--soft); font-size: .82rem; margin-top: .6rem; }
+  mark { background: var(--mark); color: inherit; }
+  .warn { color: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ask the handbook</h1>
+  <p class="soft" id="about">Every sentence in an answer is checked against the page it cites.</p>
+  <form id="form">
+    <input id="question" aria-label="Your question" placeholder="What is the hotel limit per night?"
+           minlength="3" maxlength="500" required autocomplete="off">
+    <button id="submit">Ask</button>
+  </form>
+  <div id="examples"></div>
+  <section id="answer" aria-live="polite"></section>
+  <section id="sources"></section>
+</main>
+<script>
+const EXAMPLES = [
+  "What is the hotel limit per night?",
+  "My company laptop was stolen, who do I tell?",
+  "How long do we have to fix a medium severity vulnerability?",
+  "What is the pet insurance reimbursement limit?",
+];
+const $ = (id) => document.getElementById(id);
+
+// Document text is only ever added as text, never as HTML.
+function element(tag, text = "", className = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
+}
+
+for (const example of EXAMPLES) {
+  const button = element("button", example);
+  button.type = "button";
+  button.onclick = () => { $("question").value = example; ask(example); };
+  $("examples").append(button);
+}
+
+$("form").onsubmit = (event) => { event.preventDefault(); ask($("question").value.trim()); };
+
+fetch("/api/health").then((r) => r.json()).then(({ writer }) => {
+  if (writer === "extractive")
+    $("about").textContent = "No AI key is set, so answers are the closest quotes from the documents.";
+}).catch(() => {});
+
+async function ask(question) {
+  $("submit").disabled = true;
+  $("sources").replaceChildren();
+  $("answer").replaceChildren(element("p", "Searching the documents…", "soft"));
+  try {
+    const response = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+    if (!response.ok) throw new Error(response.status);
+    show(await response.json());
+  } catch {
+    $("answer").replaceChildren(
+      element("p", "The question could not be answered. Check that the server is running, then ask again.", "warn"));
+  } finally {
+    $("submit").disabled = false;
+  }
+}
+
+function show(result) {
+  const answer = $("answer");
+  answer.replaceChildren();
+  if (result.notice) answer.append(element("p", result.notice, "warn"));
+  if (result.status === "no_evidence") {
+    answer.append(element("p", "The documents do not answer this. The closest pages are below."));
+  } else if (result.status === "failed_checks") {
+    answer.append(element("p", "An answer was written, but it did not match its sources, so it is not shown."));
+  }
+  for (const claim of result.claims) {
+    const line = element("p", claim.text + " ");
+    for (const number of new Set(claim.citations.map((c) => c.source))) {
+      const button = element("button", number, "cite");
+      button.setAttribute("aria-label", `Open source ${number}`);
+      button.onclick = () => {
+        const source = $(`source-${number}`);
+        source.open = true;
+        source.scrollIntoView({ block: "nearest" });
+      };
+      line.append(button);
+    }
+    answer.append(line);
+  }
+  if (result.rejected.length && result.claims.length) {
+    const count = result.rejected.length;
+    answer.append(element("p", `${count} ${count === 1 ? "sentence was" : "sentences were"} removed because the source did not support it.`, "soft"));
+  }
+
+  const quotes = {};
+  for (const claim of result.claims)
+    for (const c of claim.citations) (quotes[c.source] ??= []).push(c.quote);
+  const cited = result.sources.filter((s) => quotes[s.number]);
+  const shown = cited.length ? cited : result.sources.slice(0, 3);
+  if (!shown.length) return;
+  $("sources").append(element("h2", cited.length ? "Sources" : "Closest pages"));
+  for (const source of shown) {
+    const details = element("details");
+    details.id = `source-${source.number}`;
+    details.append(element("summary", `${source.number}. ${[source.title, ...source.section].join(" > ")}`));
+    const body = element("div", "", "body");
+    highlight(body, source.text, quotes[source.number] ?? []);
+    body.append(element("div", source.document, "path"));
+    details.append(body);
+    $("sources").append(details);
+  }
+}
+
+function highlight(node, text, quotes) {
+  const ranges = quotes.map((q) => [text.indexOf(q), q.length])
+    .filter(([start]) => start >= 0).sort((a, b) => a[0] - b[0]);
+  let position = 0;
+  for (const [start, length] of ranges) {
+    if (start < position) continue;
+    node.append(text.slice(position, start), element("mark", text.slice(start, start + length)));
+    position = start + length;
+  }
+  node.append(text.slice(position));
+}
+</script>
+</body>
+</html>

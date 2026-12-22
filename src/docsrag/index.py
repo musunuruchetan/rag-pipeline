@@ -39,6 +39,17 @@ class Index:
                 return 0
             return self._client.count(self._collection).count
 
+    def embed_query(self, question: str) -> list[float]:
+        return self._embedder.embed_query(question)
+
+    def vectors(self, limit: int) -> list[tuple[Chunk, list[float]]]:
+        """Stored chunks with their dense vectors, for the map."""
+        with self._lock:
+            points, _ = self._client.scroll(
+                self._collection, limit=limit, with_payload=True, with_vectors=["dense"]
+            )
+        return [(_to_chunk(point.payload), point.vector["dense"]) for point in points]
+
     def rebuild(self, chunks: Sequence[Chunk]) -> None:
         """Embed first and replace the collection last, so a failed run keeps the old index."""
         if not chunks:

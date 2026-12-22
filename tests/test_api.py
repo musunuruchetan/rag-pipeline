@@ -58,3 +58,30 @@ def test_provider_follows_the_key_that_is_set():
     assert provider(anthropic_api_key="k", openai_api_key="k") == "anthropic"
     assert provider(anthropic_api_key=None, openai_api_key="k") == "openai"
     assert provider(anthropic_api_key="k", llm_provider="extractive") == "extractive"
+
+
+def test_map_places_every_chunk(client):
+    body = client.get("/api/map").json()
+    assert len(body["points"]) == client.get("/api/health").json()["chunks"]
+    assert all(len(point["position"]) == 3 for point in body["points"])
+    assert 0 < body["kept"] <= 1.0001
+
+
+def test_trace_says_which_search_found_each_candidate(client):
+    request = {"question": "What is the lodging limit?", "trace": True}
+    body = client.post("/api/ask", json=request).json()
+    candidates = body["trace"]["candidates"]
+    assert [c["final_rank"] for c in candidates] == list(range(1, len(candidates) + 1))
+    assert all(c["meaning_rank"] or c["keyword_rank"] for c in candidates)
+    # The sources are the best candidates, in the same order.
+    kept = [source["id"] for source in body["sources"]]
+    assert kept == [c["id"] for c in candidates[: len(kept)]]
+    assert (
+        "trace" in body
+        and client.post("/api/ask", json={"question": "hotel"}).json()["trace"] is None
+    )
+
+
+def test_page_scripts_are_served(client):
+    for name in ("page.js", "map.js", "three.min.js"):
+        assert client.get(f"/static/{name}").status_code == 200

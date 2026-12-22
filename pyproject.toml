@@ -9,6 +9,7 @@ dependencies = [
     "anthropic>=2.24,<3",
     "fastapi>=0.168,<1",
     "fastembed>=0.10,<0.11",
+    "numpy>=2,<3",
     "openai>=3.74,<4",
     "py-rust-stemmers>=0.1.8,<0.2",
     "pydantic-settings>=2.7,<3",

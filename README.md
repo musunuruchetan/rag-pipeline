@@ -9,7 +9,11 @@ The sample documents are 40 pages of [GitLab's public handbook](https://gitlab.c
 key. Without a key it answers with exact quotes. With an Anthropic or OpenAI key it writes a
 proper answer.
 
-![The web page answering a question about the hotel limit, with the source sentence highlighted](docs/screenshot.png)
+![A question about vulnerability deadlines, with lines to the 30 passages that the search found, colored by how they were found](docs/screenshot.png)
+
+The map shows every passage as a sheet of paper in 3D. Ask a question and it plays the search:
+what was found by meaning, by keywords or by both, what the reranker kept, and what the answer
+quotes. Drag to turn it, and click a sheet to read it.
 
 ## Run it
 
@@ -52,6 +56,7 @@ flowchart LR
 | Chunking | Splits at headings, up to 120 words, never through a table row. Each chunk is indexed with its page and section names, so "limit: $300" is still findable under "Hotels". | `chunking.py` |
 | Hybrid search | Vector search finds the same meaning in other words. BM25 finds exact terms. Qdrant merges the two rankings by position (reciprocal rank fusion), because their scores are not comparable. | `index.py`, `bm25.py` |
 | Reranking | A cross-encoder reads the question and each of the top 30 chunks together and keeps the best 6. Slower than search, more accurate. | `models.py` |
+| 3D map | Reduces each passage's vector to three numbers (principal component analysis) for drawing. This keeps about 19% of the variation, so closeness on the map is only a rough guide. The search uses the full vectors. | `map.py`, `static/map.js` |
 | Citation check | The writer must return a word-for-word quote for every sentence. Plain code, not another model, checks that the quote is in the source and that numbers in the sentence are in the quote. Sentences that fail are dropped. | `citations.py` |
 
 ## Results
@@ -126,6 +131,7 @@ worded very differently from the documents, and that is the job a language model
 - Scanned PDFs are not read, and there is no login or per-document access control. Add both
   before using it on private documents. The server listens on your own machine only by default.
 - With a key set, the retrieved passages are sent to that provider.
+- The map draws at most 5,000 passages. Without WebGL the page works without the map.
 - `ingest` rebuilds the whole index. That takes a few minutes for this set and would need to
   become incremental for a large one.
 
@@ -142,4 +148,5 @@ The tests use a real in-memory Qdrant and small fake models, so they need no dow
 
 The code is under the [MIT licence](LICENSE). The pages in `data/handbook` are unmodified copies
 from GitLab's handbook, copyright GitLab B.V., under [its own MIT licence](data/handbook/LICENSE).
-See [data/NOTICE.md](data/NOTICE.md). This project is not connected to GitLab.
+See [data/NOTICE.md](data/NOTICE.md).
+`static/three.min.js` is a reduced build of [Three.js](https://threejs.org) 0.188, MIT licence. This project is not connected to GitLab.

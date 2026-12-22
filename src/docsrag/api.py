@@ -1,12 +1,15 @@
 import logging
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 
 from .chunking import Chunk
@@ -15,13 +18,14 @@ from .index import SearchMode
 from .pipeline import Pipeline, Status, build_pipeline
 
 log = logging.getLogger(__name__)
-PAGE = Path(__file__).parent / "static" / "index.html"
+STATIC = Path(__file__).parent / "static"
 
 Question = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
 
 
 class AskRequest(BaseModel):
     question: Question
+    trace: bool = Field(default=False, description="Also say how each chunk was found")
 
 
 class SearchRequest(BaseModel):
@@ -33,6 +37,7 @@ class SearchRequest(BaseModel):
 
 class SourceOut(BaseModel):
     number: int
+    id: str
     document: str
     title: str
     section: list[str]
@@ -55,6 +60,33 @@ class RejectedOut(BaseModel):
     reason: str
 
 
+class CandidateOut(BaseModel):
+    id: str
+    meaning_rank: int | None
+    keyword_rank: int | None
+    final_rank: int
+
+
+class TraceOut(BaseModel):
+    question: tuple[float, float, float]
+    searched: int
+    candidates: list[CandidateOut]
+
+
+class PointOut(BaseModel):
+    id: str
+    document: str
+    title: str
+    section: list[str]
+    text: str
+    position: tuple[float, float, float]
+
+
+class MapResponse(BaseModel):
+    kept: float = Field(description="Share of the variation that three dimensions still show")
+    points: list[PointOut]
+
+
 class AskResponse(BaseModel):
     status: Status
     claims: list[ClaimOut]
@@ -63,6 +95,7 @@ class AskResponse(BaseModel):
     writer: str
     notice: str | None
     timings_ms: dict[str, int]
+    trace: TraceOut | None = None
 
 
 class HealthResponse(BaseModel):
@@ -74,6 +107,7 @@ class HealthResponse(BaseModel):
 def source_out(number: int, chunk: Chunk, score: float | None) -> SourceOut:
     return SourceOut(
         number=number,
+        id=chunk.chunk_id,
         document=chunk.doc_id,
         title=chunk.title,
         section=list(chunk.section),
@@ -97,10 +131,12 @@ def create_app(load_pipeline: Callable[[], Pipeline] | None = None) -> FastAPI:
         yield
 
     app = FastAPI(title="docsrag", lifespan=lifespan)
+    app.add_middleware(GZipMiddleware, minimum_size=10_000)
+    app.mount("/static", StaticFiles(directory=STATIC))
 
     @app.get("/", include_in_schema=False)
     def page() -> FileResponse:
-        return FileResponse(PAGE)
+        return FileResponse(STATIC / "index.html")
 
     @app.get("/api/health")
     def health(request: Request) -> HealthResponse:
@@ -114,7 +150,9 @@ def create_app(load_pipeline: Callable[[], Pipeline] | None = None) -> FastAPI:
     # the models does not freeze the server.
     @app.post("/api/ask")
     def ask(body: AskRequest, request: Request) -> AskResponse:
-        answer = request.app.state.pipeline.ask(body.question)
+        pipeline: Pipeline = request.app.state.pipeline
+        answer = pipeline.ask(body.question)
+        trace = asdict(pipeline.trace(body.question, answer)) if body.trace else None
         return AskResponse(
             status=answer.status,
             claims=[ClaimOut(**claim.model_dump()) for claim in answer.claims],
@@ -126,6 +164,26 @@ def create_app(load_pipeline: Callable[[], Pipeline] | None = None) -> FastAPI:
             writer=answer.writer,
             notice=answer.notice,
             timings_ms=answer.timings_ms,
+            trace=trace,
+        )
+
+    @app.get("/api/map")
+    def document_map(request: Request) -> MapResponse:
+        """Every chunk with a position in 3D. Chunks about similar things are roughly close."""
+        found = request.app.state.pipeline.map()
+        return MapResponse(
+            kept=found.projection.kept,
+            points=[
+                PointOut(
+                    id=chunk.chunk_id,
+                    document=chunk.doc_id,
+                    title=chunk.title,
+                    section=list(chunk.section),
+                    text=chunk.text,
+                    position=position,
+                )
+                for chunk, position in found.points
+            ],
         )
 
     @app.post("/api/search")
